@@ -1,0 +1,238 @@
+local Players = game:GetService("Players")
+local player = Players.LocalPlayer-- =========================
+-- Krimo Hub | Teleport + Auto Block
+-- =========================
+local StarterGui = game:GetService("StarterGui")
+local UserInputService = game:GetService("UserInputService")
+
+local backpack = player:WaitForChild("Backpack")
+local char = player.Character or player.CharacterAdded:Wait()
+local humanoid = char:WaitForChild("Humanoid")
+local hrp = char:WaitForChild("HumanoidRootPart")
+
+-- GUI Setup
+local ScreenGui = Instance.new("ScreenGui", player.PlayerGui)
+ScreenGui.Name = "krimo hub"
+ScreenGui.ResetOnSpawn = false
+
+local Frame = Instance.new("Frame", ScreenGui)
+Frame.Size = UDim2.new(0, 220, 0, 220)
+Frame.Position = UDim2.new(0.5, -110, 0.5, -110)
+Frame.BackgroundColor3 = Color3.fromRGB(2,2,2)
+Frame.Active = true
+Frame.Draggable = true
+Frame.BorderSizePixel = 0
+Instance.new("UICorner", Frame).CornerRadius = UDim.new(0, 15)
+
+local Stroke = Instance.new("UIStroke", Frame)
+Stroke.Color = Color3.fromRGB(255,255,255)
+Stroke.Thickness = 1
+
+local Title = Instance.new("TextLabel", Frame)
+Title.Size = UDim2.new(1, -20, 0, 35)
+Title.Position = UDim2.new(0, 10, 0, 10)
+Title.Text = "Krimo hub"
+Title.TextColor3 = Color3.new(1,1,1)
+Title.Font = Enum.Font.GothamBold
+Title.TextSize = 18
+Title.BackgroundTransparency = 1
+Title.TextXAlignment = Enum.TextXAlignment.Center
+
+-- Buttons
+local function createButton(text, yPos)
+    local btn = Instance.new("TextButton", Frame)
+    btn.Size = UDim2.new(0, 180, 0, 50)
+    btn.Position = UDim2.new(0, 20, 0, yPos)
+    btn.Text = text
+    btn.TextColor3 = Color3.fromRGB(0,0,0)
+    btn.Font = Enum.Font.GothamBold
+    btn.TextSize = 16
+    btn.BackgroundColor3 = Color3.fromRGB(255,255,255)
+    btn.BorderSizePixel = 0
+    Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 10)
+    return btn
+end
+
+local TeleportButton = createButton("Teleport", 60)
+local KeybindButton = createButton("Keybind: [F]", 120)
+
+-- Saved Locations
+local spots = {
+    CFrame.new(-402.18, -6.34, 131.83) * CFrame.Angles(0, math.rad(-20.08), 0),
+    CFrame.new(-416.66, -6.34, -2.05) * CFrame.Angles(0, math.rad(-62.89), 0),
+    CFrame.new(-329.37, -4.68, 18.12) * CFrame.Angles(0, math.rad(-30.53), 0),
+}
+
+local REQUIRED_TOOL = "Flying Carpet"
+local teleportKey = Enum.KeyCode.F
+local waitingForKey = false
+
+-- Equip Tool
+local function equipFlyingCarpet()
+    local tool = char:FindFirstChild(REQUIRED_TOOL) or backpack:FindFirstChild(REQUIRED_TOOL)
+    if not tool then return false end
+    humanoid:EquipTool(tool)
+    repeat task.wait() until char:FindFirstChildOfClass("Tool") == tool
+    return true
+end
+
+-- Block Player
+local function blockPlayer(plr)
+    if not plr or plr == player then return end
+    pcall(function()
+        StarterGui:SetCore("PromptBlockPlayer", plr)
+    end)
+end
+
+-- Teleport Logic
+local function predatorTeleport()
+    if not equipFlyingCarpet() then return end
+
+    local target
+    for _, plr in ipairs(Players:GetPlayers()) do
+        if plr ~= player then
+            target = plr
+            break
+        end
+    end
+
+    for _, spot in ipairs(spots) do
+        hrp.CFrame = spot
+        task.wait(0.12)
+    end
+
+    if target then
+        blockPlayer(target)
+    end
+end
+
+TeleportButton.MouseButton1Click:Connect(predatorTeleport)
+
+KeybindButton.MouseButton1Click:Connect(function()
+    KeybindButton.Text = "Press a key..."
+    waitingForKey = true
+end)
+
+UserInputService.InputBegan:Connect(function(input, gp)
+    if gp then return end
+    if waitingForKey and input.UserInputType == Enum.UserInputType.Keyboard then
+        teleportKey = input.KeyCode
+        KeybindButton.Text = "Keybind: [" .. teleportKey.Name .. "]"
+        waitingForKey = false
+    elseif input.KeyCode == teleportKey then
+        predatorTeleport()
+    end
+    print("made by Krimo hub")
+
+local Players = game:GetService("Players")
+local ProximityPromptService = game:GetService("ProximityPromptService")
+local RunService = game:GetService("RunService")
+
+local player = Players.LocalPlayer
+local PlayerGui = player:WaitForChild("PlayerGui")
+
+--gui its ahh i coded it in 10mins
+local gui = Instance.new("ScreenGui")
+gui.Name = "PromptProgressGui"
+gui.ResetOnSpawn = false
+gui.Parent = PlayerGui
+
+local frame = Instance.new("Frame")
+frame.Size = UDim2.fromScale(0.3, 0.035)
+frame.Position = UDim2.fromScale(0.35, 0.9)
+frame.BackgroundColor3 = Color3.fromRGB(25, 25, 25)
+frame.BorderSizePixel = 0
+frame.Visible = false
+frame.Parent = gui
+
+local frameCorner = Instance.new("UICorner")
+frameCorner.CornerRadius = UDim.new(0, 12)
+frameCorner.Parent = frame
+
+local bar = Instance.new("Frame")
+bar.Size = UDim2.fromScale(0, 1)
+bar.BackgroundColor3 = Color3.fromRGB(255, 0, 0)
+bar.BorderSizePixel = 0
+bar.Parent = frame
+
+local barCorner = Instance.new("UICorner")
+barCorner.CornerRadius = UDim.new(0, 12)
+barCorner.Parent = bar
+
+local text = Instance.new("TextLabel")
+text.Size = UDim2.fromScale(1, 1)
+text.BackgroundTransparency = 1
+text.Text = "0%"
+text.TextColor3 = Color3.new(1, 1, 1)
+text.TextScaled = true
+text.Font = Enum.Font.GothamBold
+text.Parent = frame
+
+--SETTINGS
+local activePrompt = nil
+local startTime = 0
+local holdDuration = 1.5 --CHANGE ONLY THIS!
+local renderConn = nil
+
+local function colorFromProgress(p)
+	if p < 0.5 then
+		return Color3.fromRGB(255, math.floor(p * 2 * 255), 0)
+	else
+		return Color3.fromRGB(math.floor((1 - p) * 2 * 255), 255, 0)
+	end
+end
+
+local function stopBar()
+	if renderConn then
+		renderConn:Disconnect()
+		renderConn = nil
+	end
+	frame.Visible = false
+	bar.Size = UDim2.fromScale(0, 1)
+	text.Text = "0%"
+	activePrompt = nil
+end
+
+ProximityPromptService.PromptButtonHoldBegan:Connect(function(prompt)
+	activePrompt = prompt
+	startTime = os.clock()
+	holdDuration = prompt.HoldDuration
+
+	frame.Visible = true
+	bar.Size = UDim2.fromScale(0, 1)
+	text.Text = "0%"
+
+	renderConn = RunService.RenderStepped:Connect(function()
+		if not activePrompt then return end
+
+		
+	    local progress = math.clamp(
+			(os.clock() - startTime) / holdDuration,
+			0,
+			0.99
+		)
+
+		bar.Size = UDim2.fromScale(progress, 1)
+		bar.BackgroundColor3 = colorFromProgress(progress)
+		text.Text = math.floor(progress * 100) .. "%"
+	end)
+end)
+
+ProximityPromptService.PromptButtonHoldEnded:Connect(function()
+	stopBar()
+end)
+
+ProximityPromptService.PromptTriggered:Connect(function()
+	bar.Size = UDim2.fromScale(1, 1)
+	bar.BackgroundColor3 = Color3.fromRGB(0, 255, 0)
+	text.Text = "100%"
+	task.wait(0.05)
+	stopBar()
+end)
+
+ProximityPromptService.PromptHidden:Connect(function()
+	stopBar()
+end)
+
+print("made by Krimo hub")
+end)
